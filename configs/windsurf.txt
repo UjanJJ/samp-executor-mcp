@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "samp-mcp": {
+      "command": "node",
+      "args": ["C:\\path\\to\\samp-mcp\\dist\\index.js"]
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "version": "1.0",
+  "templates": [
+    {
+      "id": "hp-monitor",
+      "name": "HP Monitor",
+      "file": "hp-monitor.lua",
+      "description": "Simplest template — prints local player HP/armor/money every second. Good first test of save+inject workflow.",
+      "tags": ["beginner", "monitoring", "player-state"],
+      "useCases": [
+        "Verify save-lua-script + inject-lua-script works",
+        "Track HP during combat",
+        "Detect HP modifications by server"
+      ]
+    },
+    {
+      "id": "anti-afk",
+      "name": "Anti-AFK",
+      "file": "anti-afk.lua",
+      "description": "Sends periodic rotation updates so the server doesn't flag the player as idle. Customizable interval.",
+      "tags": ["utility", "farming", "anti-kick"],
+      "useCases": [
+        "Stay online on farming servers",
+        "Prevent auto-kick on long sessions",
+        "Maintain session during queue"
+      ]
+    },
+    {
+      "id": "dialog-responder",
+      "name": "Dialog Responder",
+      "file": "dialog-responder.lua",
+      "description": "Auto-responds to known SAMP dialogs by id. Configure rules in DIALOG_RULES table. Use rpc-spy-control first to find dialog ids.",
+      "tags": ["automation", "dialogs", "configurable"],
+      "useCases": [
+        "Auto-login dialogs",
+        "Skip welcome dialogs",
+        "Auto-confirm trades/transfers"
+      ]
+    },
+    {
+      "id": "server-spy",
+      "name": "Server Spy",
+      "file": "server-spy.lua",
+      "description": "Passively observes server events: chat, joins, quits, deaths, dialogs. Stores in _G.SERVER_SPY_EVENTS buffer. Extend with more sampev hooks.",
+      "tags": ["monitoring", "events", "extensible"],
+      "useCases": [
+        "Track server activity",
+        "Build a chat log",
+        "Detect player patterns"
+      ]
+    },
+    {
+      "id": "esp",
+      "name": "Player ESP (text)",
+      "file": "esp.lua",
+      "description": "Reports nearby players (within 80m) via chat every 2s: nickname, distance, HP, armor, skin. Text-only — no on-screen rendering.",
+      "tags": ["visibility", "players", "spatial"],
+      "useCases": [
+        "Spot nearby threats",
+        "Track friendlies in DM zones",
+        "Audit who's near you"
+      ]
+    },
+    {
+      "id": "auto-drive",
+      "name": "Auto Drive (basic)",
+      "file": "auto-drive.lua",
+      "description": "Basic auto-driving: drives forward, brakes on raycast obstacle, F1-F3 hotkeys. Starting point — extend with road-node pathfinding for real navigation.",
+      "tags": ["vehicle", "navigation", "advanced", "raycast"],
+      "useCases": [
+        "Drive long distances AFK",
+        "Base for route-following",
+        "Test collision detection"
+      ],
+      "limitations": [
+        "No pathfinding — drives straight only",
+        "Brakes but doesn't steer around obstacles",
+        "May desync on some servers with strict anti-cheat"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>samp-mcp — AI bridge for SA-MP 0.3.7 R3</title>
+  <meta name="description" content="MCP-сервер, соединяющий AI-клиентов (Claude Code, Cursor, Codex и др.) с живым клиентом SA-MP 0.3.7 R3 через Moonloader. Инспекция памяти, RPC spy, авто-инъекция Lua-скриптов." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     Navigation
+     ============================================================ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <span class="brand-glyph"></span>
+      <span>samp-mcp</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#install">Install</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#clients">AI Clients</a></li>
+      <li><a href="#status">Live Status</a></li>
+      <li><a href="#scripts">Scripts</a></li>
+    </ul>
+    <a href="https://github.com/notpoiu/roblox-executor-mcp" target="_blank" rel="noopener" class="nav-cta">Fork on GitHub</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     Hero
+     ============================================================ -->
+<section class="hero">
+  <canvas id="particle-canvas"></canvas>
+  <div class="hero-inner">
+    <span class="hero-tag">MCP SERVER · SAMP 0.3.7 R3 · MOONLOADER</span>
+    <h1 class="hero-headline">
+      Let your <span class="accent-cobalt">AI agent</span><br>
+      drive a live <span class="accent-orange">SA-MP</span> client.
+    </h1>
+    <p class="hero-sub">
+      samp-mcp bridges AI coding clients (Claude Code, Cursor, Codex and 8 more) to a running SAMP 0.3.7 R3 client via Moonloader — read entity pools, spy on RPC packets, write Lua scripts, and inject them live. Forked from <code style="font-family:var(--font-mono);font-size:13px;color:var(--color-ice-white)">notpoiu/roblox-executor-mcp</code>.
+    </p>
+    <div class="hero-actions">
+      <button id="hero-copy-cmd" class="btn btn-primary">Copy install command</button>
+      <a href="#install" class="btn btn-ghost">Read the docs ↓</a>
+    </div>
+  </div>
+  <div class="scroll-indicator"></div>
+</section>
+
+<!-- ============================================================
+     Install steps
+     ============================================================ -->
+<section class="section" id="install">
+  <div class="section-inner">
+    <div class="section-label">Installation</div>
+    <h2 class="section-headline">
+      Four steps from <span class="accent-cobalt">npm install</span> to your first AI-driven RPC.
+    </h2>
+    <p class="section-text">
+      samp-mcp runs on Windows (same host as your GTA:SA + Moonloader). It speaks MCP over stdio to your AI client, and WebSocket on port 16385 to the Lua connector running inside Moonloader. No admin rights, no DLL injection — just Moonloader's standard scripting API.
+    </p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01 / INSTALL</div>
+        <div class="step-title">Clone &amp; build</div>
+        <div class="step-desc">Clone the repo and run <code>npm install &amp;&amp; npm run build</code>. Requires Node.js ≥ 18.</div>
+        <div class="code-block"><pre>git clone https://github.com/you/samp-mcp
+cd samp-mcp
+npm install
+npm run build</pre></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02 / CONNECT AI</div>
+        <div class="step-title">Register MCP server</div>
+        <div class="step-desc">Add samp-mcp to your AI client's MCP config. See the <a href="#clients" style="color:var(--color-electric-cobalt)">AI Clients</a> section below for 11 ready-to-paste snippets.</div>
+        <div class="code-block"><pre>{
+  "mcpServers": {
+    "samp-mcp": {
+      "command": "node",
+      "args": ["C:\\samp-mcp\\dist\\index.js"]
+    }
+  }
+}</pre></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03 / DROP LUA</div>
+        <div class="step-title">Install the connector</div>
+        <div class="step-desc">Copy <code>connector.lua</code> and <code>ws-client.lua</code> into your <code>GTA San Andreas\moonloader\</code> folder. Or pull them at runtime:</div>
+        <div class="code-block"><pre>-- in Moonloader console or autoexec:
+loadstring(
+  downloadFile("http://127.0.0.1:16385/script.lua")
+)()</pre></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04 / DRIVE</div>
+        <div class="step-title">Ask your AI</div>
+        <div class="step-desc">In Claude (or any MCP client): <em>"What server am I on? Who's nearby? Save a Lua script that prints my HP every second and inject it."</em></div>
+        <div class="code-block"><pre>list-clients
+get-server-info
+get-player-list summaryOnly=true
+save-lua-script path="hp_loop.lua" source=...
+inject-lua-script path="hp_loop.lua"</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Tools
+     ============================================================ -->
+<section class="section" id="tools">
+  <div class="section-inner">
+    <div class="section-label">Tools · 27 MCP primitives</div>
+    <h2 class="section-headline">
+      Every <span class="accent-cobalt">inspection</span>, every <span class="accent-orange">action</span>, one tool call away.
+    </h2>
+    <p class="section-text">
+      Each tool is a thin wrapper around a typed dispatch to the Lua connector. Output is head+tail truncated to <code>maxOutputChars</code> (default 6000) so the LLM context stays bounded. Every response is stamped with the originating client ID — never blend context across multiple SAMP windows.
+    </p>
+
+    <div class="tool-category-label">Clients · 2</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">list-clients</div><div class="tool-desc">List connected SAMP clients (clientId, nickname, server, transport).</div></div>
+      <div class="tool-card"><div class="tool-name">set-active-client</div><div class="tool-desc">Route future calls to a specific client (prefix match).</div></div>
+    </div>
+
+    <div class="tool-category-label">Execution · 2</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">execute-lua</div><div class="tool-desc">Fire-and-forget Lua 5.1 in Moonloader (loadstring).</div></div>
+      <div class="tool-card"><div class="tool-name">eval-return</div><div class="tool-desc">Run Lua that returns a value; get serialized result back.</div></div>
+    </div>
+
+    <div class="tool-category-label">Server &amp; Game · 4</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">get-server-info</div><div class="tool-desc">Hostname, IP:port, players, mode, map, ping.</div></div>
+      <div class="tool-card"><div class="tool-name">get-game-info</div><div class="tool-desc">SAMP/Moonloader/GTA version, pool base addresses.</div></div>
+      <div class="tool-card"><div class="tool-name">get-local-player</div><div class="tool-desc">Position, HP, armor, money, skin, weapons, vehicle.</div></div>
+      <div class="tool-card"><div class="tool-name">get-player-list</div><div class="tool-desc">Streamed-in SAMP players with positions + distances.</div></div>
+    </div>
+
+    <div class="tool-category-label">Memory · 4</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">get-pool-summary</div><div class="tool-desc">Counts of GTA + SAMP entity pools.</div></div>
+      <div class="tool-card"><div class="tool-name">search-memory</div><div class="tool-desc">Predicate-based pool scan (model/health/pos/skin/distance).</div></div>
+      <div class="tool-card"><div class="tool-name">read-struct</div><div class="tool-desc">Read fields from CPed/CVehicle/CObject/SAMPPlayer by address or pool+slot.</div></div>
+      <div class="tool-card"><div class="tool-name">write-struct</div><div class="tool-desc">Write fields into a struct (with optional read-back verify).</div></div>
+    </div>
+
+    <div class="tool-category-label">RPC Spy · 3</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">rpc-spy-control</div><div class="tool-desc">Start / stop / clear / status for RPC packet capture.</div></div>
+      <div class="tool-card"><div class="tool-name">get-rpc-spy-logs</div><div class="tool-desc">Captured incoming + outgoing RPC packets (with payload).</div></div>
+      <div class="tool-card"><div class="tool-name">send-rpc</div><div class="tool-desc">Send an arbitrary RPC by id or name (rawBytes or args).</div></div>
+    </div>
+
+    <div class="tool-category-label">GUI &amp; Input · 3</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">send-dialog-response</div><div class="tool-desc">Respond to an open SAMP dialog (button/listItem/inputText).</div></div>
+      <div class="tool-card"><div class="tool-name">send-chat</div><div class="tool-desc">Send a chat message or /command.</div></div>
+      <div class="tool-card"><div class="tool-name">press-key</div><div class="tool-desc">Simulate a Windows VK or SAMP control key.</div></div>
+    </div>
+
+    <div class="tool-category-label">Scripts · 5</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">list-scripts</div><div class="tool-desc">List .lua files in moonloader/ (with hash + mtime).</div></div>
+      <div class="tool-card"><div class="tool-name">get-script</div><div class="tool-desc">Fetch source of a moonloader script (paginated).</div></div>
+      <div class="tool-card"><div class="tool-name">script-grep</div><div class="tool-desc">Server-side regex grep across cached scripts.</div></div>
+      <div class="tool-card"><div class="tool-name">save-lua-script</div><div class="tool-desc">Save Lua source to the AI workspace (scripts/).</div></div>
+      <div class="tool-card"><div class="tool-name">inject-lua-script</div><div class="tool-desc">loadstring a saved/ad-hoc script in Moonloader immediately.</div></div>
+    </div>
+
+    <div class="tool-category-label">Saved Script Workspace · 4</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">list-saved-scripts</div><div class="tool-desc">List scripts saved in the AI workspace.</div></div>
+      <div class="tool-card"><div class="tool-name">get-saved-script</div><div class="tool-desc">Fetch a saved script's source (paginated).</div></div>
+      <div class="tool-card"><div class="tool-name">delete-saved-script</div><div class="tool-desc">Remove a saved script.</div></div>
+      <div class="tool-card"><div class="tool-name">screenshot-window</div><div class="tool-desc">JPEG capture of the gta_sa.exe window (Windows only).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     AI clients
+     ============================================================ -->
+<section class="section" id="clients">
+  <div class="section-inner">
+    <div class="section-label">AI Clients · 11 supported</div>
+    <h2 class="section-headline">
+      Pick your <span class="accent-cobalt">agent</span>, copy the snippet.
+    </h2>
+    <p class="section-text">
+      samp-mcp speaks standard MCP over stdio, so any MCP-compatible AI client works out of the box. Click <em>Copy config</em> on any card below to get a ready-to-paste snippet — paths use <code>C:\path\to\samp-mcp\dist\index.js</code> as a placeholder, swap in your real install path.
+    </p>
+    <div class="clients-grid" id="clients-grid">
+      <div class="empty-state">Loading AI clients…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Live status
+     ============================================================ -->
+<section class="section" id="status">
+  <div class="section-inner">
+    <div class="section-label">Live Status · Real-time</div>
+    <h2 class="section-headline">
+      See your <span class="accent-cobalt">connected clients</span> right now.
+    </h2>
+    <p class="section-text">
+      This panel polls the bridge every 3 seconds. Once your Moonloader connector is loaded, you'll see your client appear here with its nickname, server, and connection state.
+    </p>
+    <div class="status-panel" id="status-content">
+      <div class="status-row">
+        <span class="status-label">Loading…</span>
+        <span class="status-value">—</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Scripts panel
+     ============================================================ -->
+<section class="section" id="scripts">
+  <div class="section-inner">
+    <div class="section-label">Saved Scripts · AI Workspace</div>
+    <h2 class="section-headline">
+      Scripts your AI <span class="accent-orange">wrote</span>, in one place.
+    </h2>
+    <p class="section-text">
+      Every <code>save-lua-script</code> call lands here. Inject any saved script into Moonloader with one click — the connector writes it to <code>moonloader/</code> and loadstrings it in a fresh thread, so it survives game restarts. Delete when no longer needed.
+    </p>
+    <div class="status-panel">
+      <div class="scripts-list" id="scripts-list">
+        <div class="empty-state">Loading scripts…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Footer
+     ============================================================ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-tag">Project</div>
+      <div class="footer-headline">Forked from roblox-executor-mcp, retargeted to SAMP.</div>
+      <div class="footer-text">
+        Original architecture by <a href="https://github.com/notpoiu" target="_blank" rel="noopener" style="color:var(--color-ice-white)">notpoiu</a>. SAMP/Moonloader port with full memory inspector, RPC spy, and AI script workspace. Licensed under MIT.
+      </div>
+    </div>
+    <div>
+      <div class="footer-tag">Resources</div>
+      <div class="footer-headline">Go deeper.</div>
+      <div class="footer-text">
+        <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" style="color:var(--color-ice-white);display:block;margin-bottom:8px">→ Model Context Protocol spec</a>
+        <a href="https://github.com/FYP7/SAMP.Lua" target="_blank" rel="noopener" style="color:var(--color-ice-white);display:block;margin-bottom:8px">→ SAMP.Lua (Moonloader lib)</a>
+        <a href="https://wiki.sa-mp.com" target="_blank" rel="noopener" style="color:var(--color-ice-white);display:block">→ SA-MP Wiki</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 samp-mcp · MIT License</span>
+    <span>Atlantic.vc inspired design system · v0.1.0</span>
+  </div>
+</footer>
+
+<script src="/assets/js/app.js"></script>
+</body>
+</html>

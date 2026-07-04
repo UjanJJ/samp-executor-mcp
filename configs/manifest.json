@@ -1,0 +1,90 @@
+[
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "description": "Anthropic's CLI coding agent. Configure via .mcp.json in project root or via `claude mcp add`.",
+    "configPath": "Project root (.mcp.json) or ~/.claude.json",
+    "configFilename": ".mcp.json",
+    "docsUrl": "https://docs.claude.com/en/docs/claude-code/mcp"
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "description": "Open-source AI coding agent. Configure via opencode.json or ~/.config/opencode/opencode.json.",
+    "configPath": "Project root or ~/.config/opencode/",
+    "configFilename": "opencode.json",
+    "docsUrl": "https://opencode.ai/docs/config"
+  },
+  {
+    "id": "antigravity",
+    "name": "Antigravity",
+    "description": "Google's agentic IDE. Configure via ~/.antigravity/settings.json or project .antigravity/mcp.json.",
+    "configPath": "~/.antigravity/ or project .antigravity/",
+    "configFilename": "mcp.json",
+    "docsUrl": "https://antigravity.google/docs"
+  },
+  {
+    "id": "codex",
+    "name": "Codex CLI",
+    "description": "OpenAI's CLI coding agent. Configure via ~/.codex/config.toml under [mcp_servers].",
+    "configPath": "~/.codex/",
+    "configFilename": "config.toml",
+    "docsUrl": "https://github.com/openai/codex"
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "description": "AI-first code editor. Configure via Settings → MCP or ~/.cursor/mcp.json.",
+    "configPath": "~/.cursor/ or project .cursor/",
+    "configFilename": "mcp.json",
+    "docsUrl": "https://docs.cursor.com/advanced/mcp"
+  },
+  {
+    "id": "kiro",
+    "name": "Kiro",
+    "description": "AWS's agentic IDE. Configure via ~/.kiro/settings/mcp.json or project .kiro/mcp.json.",
+    "configPath": "~/.kiro/settings/ or project .kiro/",
+    "configFilename": "mcp.json",
+    "docsUrl": "https://kiro.dev/docs"
+  },
+  {
+    "id": "gemini-cli",
+    "name": "Gemini CLI",
+    "description": "Google's terminal AI agent. Configure via ~/.gemini/settings.json under mcpServers.",
+    "configPath": "~/.gemini/",
+    "configFilename": "settings.json",
+    "docsUrl": "https://github.com/google-gemini/gemini-cli"
+  },
+  {
+    "id": "qwen-cli",
+    "name": "Qwen CLI",
+    "description": "Alibaba's Qwen coding agent. Configure via ~/.qwen/settings.json under mcpServers.",
+    "configPath": "~/.qwen/",
+    "configFilename": "settings.json",
+    "docsUrl": "https://github.com/QwenLM/qwen-cli"
+  },
+  {
+    "id": "factory-droid",
+    "name": "Factory Droid",
+    "description": "Factory.ai's Droid agent. Configure via ~/.factory/config.json or project .factory/mcp.json.",
+    "configPath": "~/.factory/ or project .factory/",
+    "configFilename": "mcp.json",
+    "docsUrl": "https://docs.factory.ai/droids/mcp"
+  },
+  {
+    "id": "windsurf",
+    "name": "Windsurf",
+    "description": "Codeium's AI IDE. Configure via MCP settings (windfile) or ~/.codeium/windsurf/mcp_config.json.",
+    "configPath": "~/.codeium/windsurf/",
+    "configFilename": "mcp_config.json",
+    "docsUrl": "https://docs.codeium.com/windsurf/mcp"
+  },
+  {
+    "id": "devin",
+    "name": "Devin",
+    "description": "Cognition's collaborative AI engineer. Configure via session settings → MCP servers in the Devin web UI.",
+    "configPath": "Devin web UI → Settings → Tools → MCP",
+    "configFilename": "(configured via web UI)",
+    "docsUrl": "https://docs.cognition.ai/devin/set-up-mcp"
+  }
+]

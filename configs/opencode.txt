@@ -1,0 +1,8 @@
+{
+  "mcp": {
+    "samp-mcp": {
+      "type": "local",
+      "command": ["node", "C:\\path\\to\\samp-mcp\\dist\\index.js"]
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "version": "0.3.7 R3",
+  "description": "Reference of SAMP, Moonloader, SAMP.Lua, and sampev functions usable from connector.lua. Searchable via get-samp-function-reference MCP tool.",
+  "categories": {
+    "samp_connection": {
+      "description": "Server connection state and info",
+      "functions": [
+        { "name": "sampIsLocalPlayerConnected", "signature": "sampIsLocalPlayerConnected() -> bool", "description": "Returns true if connected to a server." },
+        { "name": "sampIsLocalPlayerSpawned", "signature": "sampIsLocalPlayerSpawned() -> bool", "description": "Returns true if local player is spawned in the world." },
+        { "name": "sampGetLocalPlayerId", "signature": "sampGetLocalPlayerId() -> int", "description": "Returns the local player's SAMP id (0-1003)." },
+        { "name": "sampGetServerInfo", "signature": "sampGetServerInfo() -> table", "description": "Returns {hostName, ip, port, modeName, mapName, players, maxPlayers, ping, lagcompmode}." },
+        { "name": "sampGetPlayerNickname", "signature": "sampGetPlayerNickname(playerId) -> string", "description": "Returns the nickname of a SAMP player." },
+        { "name": "sampGetPlayerScore", "signature": "sampGetPlayerScore(playerId) -> int", "description": "Returns the score of a SAMP player." },
+        { "name": "sampGetPlayerPing", "signature": "sampGetPlayerPing(playerId) -> int", "description": "Returns the ping of a SAMP player." },
+        { "name": "sampIsPlayerConnected", "signature": "sampIsPlayerConnected(playerId) -> bool", "description": "Returns true if the SAMP player slot is occupied." },
+        { "name": "sampIsPlayerStreamedIn", "signature": "sampIsPlayerStreamedIn(playerId) -> bool", "description": "Returns true if the SAMP player is in stream range and visible locally." },
+        { "name": "sampGetPlayerVirtualWorld", "signature": "sampGetPlayerVirtualWorld(playerId) -> int", "description": "Returns the virtual world id of a SAMP player." },
+        { "name": "sampGetPlayerPedPtr", "signature": "sampGetPlayerPedPtr(playerId) -> int", "description": "Returns the CPed pointer for a streamed-in SAMP player, or 0." }
+      ]
+    },
+    "samp_chat": {
+      "description": "Chat input and dialog response",
+      "functions": [
+        { "name": "sampSendChat", "signature": "sampSendChat(message: string)", "description": "Send a chat message or /command to the server. Max 144 chars." },
+        { "name": "sampAddMessageToChat", "signature": "sampAddMessageToChat(msg: string, color: int)", "description": "Add a local-only message to the chat box. Color is 0xRRGGBB." },
+        { "name": "sampSendDialogResponse", "signature": "sampSendDialogResponse(dialogId: int, button: int, listItem: int, inputText: string)", "description": "Respond to a SAMP dialog. button: 1=left/OK, 2=right/Cancel." },
+        { "name": "sampIsDialogActive", "signature": "sampIsDialogActive() -> bool", "description": "Returns true if a SAMP dialog is currently open." },
+        { "name": "sampGetCurrentDialogId", "signature": "sampGetCurrentDialogId() -> int", "description": "Returns the id of the currently open dialog." },
+        { "name": "sampGetDialogCaption", "signature": "sampGetDialogCaption() -> string", "description": "Returns the caption (title) of the open dialog." },
+        { "name": "sampGetDialogText", "signature": "sampGetDialogText() -> string", "description": "Returns the body text of the open dialog." },
+        { "name": "sampGetDialogListItem", "signature": "sampGetDialogListItem(index: int) -> string", "description": "Returns the text of item at `index` in a list dialog." },
+        { "name": "sampIsCursorActive", "signature": "sampIsCursorActive() -> bool", "description": "Returns true if the SAMP cursor is shown (e.g. dialog or textdraw selection)." },
+        { "name": "sampIsScoreboardOpen", "signature": "sampIsScoreboardOpen() -> bool", "description": "Returns true if the TAB scoreboard is open." }
+      ]
+    },
+    "samp_raknet": {
+      "description": "Low-level packet/RPC send and receive",
+      "functions": [
+        { "name": "raknetNewBitStream", "signature": "raknetNewBitStream() -> ptr", "description": "Create a new BitStream for sending custom RPC packets." },
+        { "name": "raknetDeleteBitStream", "signature": "raknetDeleteBitStream(bs: ptr)", "description": "Free a BitStream." },
+        { "name": "raknetSendRpc", "signature": "raknetSendRpc(rpcId: int, bs: ptr)", "description": "Send an RPC packet to the server." },
+        { "name": "raknetBitStreamWriteU8", "signature": "raknetBitStreamWriteU8(bs: ptr, val: int)" },
+        { "name": "raknetBitStreamWriteU16", "signature": "raknetBitStreamWriteU16(bs: ptr, val: int)" },
+        { "name": "raknetBitStreamWriteU32", "signature": "raknetBitStreamWriteU32(bs: ptr, val: int)" },
+        { "name": "raknetBitStreamWriteFloat", "signature": "raknetBitStreamWriteFloat(bs: ptr, val: number)" },
+        { "name": "raknetBitStreamWriteStr256", "signature": "raknetBitStreamWriteStr256(bs: ptr, str: string)", "description": "Write a string prefixed with u8 length, max 256 chars." },
+        { "name": "raknetBitStreamWriteStr128", "signature": "raknetBitStreamWriteStr128(bs: ptr, str: string)" },
+        { "name": "raknetBitStreamReadU8", "signature": "raknetBitStreamReadU8(bs: ptr) -> int" },
+        { "name": "raknetBitStreamReadU32", "signature": "raknetBitStreamReadU32(bs: ptr) -> int" },
+        { "name": "raknetBitStreamReadFloat", "signature": "raknetBitStreamReadFloat(bs: ptr) -> number" },
+        { "name": "raknetBitStreamReadStr256", "signature": "raknetBitStreamReadStr256(bs: ptr) -> string" }
+      ]
+    },
+    "samp_textdraws": {
+      "description": "Textdraws, 3D labels, map icons",
+      "functions": [
+        { "name": "sampTextdrawCreate", "signature": "sampTextdrawCreate(id: int, text: string, x: number, y: number) -> bool" },
+        { "name": "sampTextdrawDelete", "signature": "sampTextdrawDelete(id: int)" },
+        { "name": "sampTextdrawSetString", "signature": "sampTextdrawSetString(id: int, text: string)" },
+        { "name": "sampTextdrawSetPos", "signature": "sampTextdrawSetPos(id: int, x: number, y: number)" },
+        { "name": "sampTextdrawSetLetterSizeAndColor", "signature": "sampTextdrawSetLetterSizeAndColor(id: int, sizeX: number, sizeY: number, color: int)" },
+        { "name": "sampGetTextdrawPos", "signature": "sampGetTextdrawPos(id: int) -> number, number", "description": "Returns x, y screen coordinates." },
+        { "name": "sampCreate3DText", "signature": "sampCreate3DText(text: string, color: int, x, y, z, distance, ignoreWalls, worldId) -> int", "description": "Returns the 3D text id." },
+        { "name": "sampDelete3DText", "signature": "sampDelete3DText(id: int)" },
+        { "name": "sampSetMapIcon", "signature": "sampSetMapIcon(id, type, x, y, z, color, style)" },
+        { "name": "sampRemoveMapIcon", "signature": "sampRemoveMapIcon(id: int)" }
+      ]
+    },
+    "samp_keys": {
+      "description": "Keysync simulation",
+      "functions": [
+        { "name": "sampSendClickPlayer", "signature": "sampSendClickPlayer(playerId: int, source: int)", "description": "Send a click on a player (used by some servers for context menus)." },
+        { "name": "sampSendSpecialAction", "signature": "sampSendSpecialAction(actionId: int)", "description": "Trigger a special action: 7=cellphone, 68=handsup, 11=use spray, etc." },
+        { "name": "sampSetSendrate", "signature": "sampSetSendrate(type: int, rate: int)", "description": "Adjust sync send rate. type: 0=onfoot, 1=invehicle, 2=passenger, 3=aim." }
+      ]
+    },
+    "samp_player_state": {
+      "description": "Player appearance and state",
+      "functions": [
+        { "name": "sampSetPlayerColor", "signature": "sampSetPlayerColor(playerId: int, color: int)" },
+        { "name": "sampGetPlayerColor", "signature": "sampGetPlayerColor(playerId: int) -> int" },
+        { "name": "sampSetPlayerGameText", "signature": "sampSetPlayerGameText(playerId: int, text: string, time: int, style: int)" }
+      ]
+    },
+    "gta_pools": {
+      "description": "GTA:SA entity pools — direct memory access",
+      "functions": [
+        { "name": "memory.readU8", "signature": "memory.readU8(addr: int) -> int" },
+        { "name": "memory.readU16", "signature": "memory.readU16(addr: int) -> int" },
+        { "name": "memory.readU32", "signature": "memory.readU32(addr: int) -> int" },
+        { "name": "memory.readFloat", "signature": "memory.readFloat(addr: int) -> number" },
+        { "name": "memory.readDouble", "signature": "memory.readDouble(addr: int) -> number" },
+        { "name": "memory.writeU8", "signature": "memory.writeU8(addr: int, val: int)" },
+        { "name": "memory.writeU16", "signature": "memory.writeU16(addr: int, val: int)" },
+        { "name": "memory.writeU32", "signature": "memory.writeU32(addr: int, val: int)" },
+        { "name": "memory.writeFloat", "signature": "memory.writeFloat(addr: int, val: number)" },
+        { "name": "memory.readMemory", "signature": "memory.readMemory(addr: int, size: int, sync: bool) -> string", "description": "Read arbitrary bytes; sync=true flushes CPU cache." }
+      ]
+    },
+    "gta_ped_player": {
+      "description": "Local player ped helpers",
+      "functions": [
+        { "name": "getPlayerHealth", "signature": "getPlayerHealth() -> number", "description": "Returns local player HP (0-100). Player ped addr at 0xB7CD98 + 0x4*0." },
+        { "name": "getPlayerArmor", "signature": "getPlayerArmor() -> number" },
+        { "name": "getPlayerMoney", "signature": "getPlayerMoney() -> int", "description": "Reads from 0xB7CE50." },
+        { "name": "getPlayerWeapon", "signature": "getPlayerWeapon() -> int" },
+        { "name": "getPlayerAmmo", "signature": "getPlayerAmmo() -> int" },
+        { "name": "getPlayerTargetPlayer", "signature": "getPlayerTargetPlayer() -> int", "description": "Returns SAMP id of the player the local ped is aiming at, or -1." },
+        { "name": "getPlayerTargetActor", "signature": "getPlayerTargetActor() -> int", "description": "Returns actor handle the local ped is aiming at, or -1." },
+        { "name": "getPlayerTargetVehicle", "signature": "getPlayerTargetVehicle() -> int" },
+        { "name": "isCharInAnyCar", "signature": "isCharInAnyCar(pedPtr: int) -> bool" },
+        { "name": "isCharInCar", "signature": "isCharInCar(pedPtr: int, vehiclePtr: int) -> bool" },
+        { "name": "isCharOnFoot", "signature": "isCharOnFoot(pedPtr: int) -> bool" },
+        { "name": "isCharDead", "signature": "isCharDead(pedPtr: int) -> bool" }
+      ]
+    },
+    "gta_vehicle": {
+      "description": "Vehicle helpers (use stored CPed 0x58C to find current vehicle)",
+      "functions": [
+        { "name": "getCarHealth", "signature": "getCarHealth(vehiclePtr: int) -> number" },
+        { "name": "getCarModel", "signature": "getCarModel(vehiclePtr: int) -> int" },
+        { "name": "getCarSpeed", "signature": "getCarSpeed(vehiclePtr: int) -> number", "description": "Returns speed in m/s. Multiply by 2.23694 for mph, 3.6 for km/h." },
+        { "name": "getCarCoordinates", "signature": "getCarCoordinates(vehiclePtr: int) -> number, number, number" },
+        { "name": "getCarHeading", "signature": "getCarHeading(vehiclePtr: int) -> number" },
+        { "name": "storeCarCharIsIn", "signature": "storeCarCharIsIn(pedPtr: int) -> int", "description": "Returns the vehicle pointer the ped is currently in, or 0." }
+      ]
+    },
+    "gta_camera_world": {
+      "description": "Camera and world raycast helpers",
+      "functions": [
+        { "name": "getActiveCameraCoordinates", "signature": "getActiveCameraCoordinates() -> number, number, number" },
+        { "name": "getActiveCameraAimDirection", "signature": "getActiveCameraAimDirection() -> number, number, number", "description": "Returns normalized aim direction vector." },
+        { "name": "isLineOfSightClear", "signature": "isLineOfSightClear(x1,y1,z1, x2,y2,z2, checkBuildings, checkVehicles, checkPeds, checkObjects, checkWater) -> bool", "description": "Raycast — returns true if nothing blocks the line between two points. Critical for auto-drive collision check." },
+        { "name": "getGroundZ", "signature": "getGroundZ(x, y) -> number", "description": "Returns ground Z height at the given x, y. Async — needs a wait() first." },
+        { "name": "requestModel", "signature": "requestModel(modelId: int)", "description": "Request a model load. Pair with hasModelLoaded()." },
+        { "name": "hasModelLoaded", "signature": "hasModelLoaded(modelId: int) -> bool" }
+      ]
+    },
+    "gta_input": {
+      "description": "Game input simulation (low-level)",
+      "functions": [
+        { "name": "setGameKeyState", "signature": "setGameKeyState(keyId: int, state: int)", "description": "Set a GTA:SA game key state. keyId 0-21, state 0/1 (or 0-255 for analog)." },
+        { "name": "isKeyDown", "signature": "isKeyDown(vk: int) -> bool" },
+        { "name": "wasKeyPressed", "signature": "wasKeyPressed(vk: int) -> bool" }
+      ]
+    },
+    "moonloader_core": {
+      "description": "Moonloader core API",
+      "functions": [
+        { "name": "wait", "signature": "wait(ms: int)", "description": "Yield the current Moonloader thread for ms milliseconds. Mandatory in any loop." },
+        { "name": "lua_thread.create", "signature": "lua_thread.create(fn: function, ...) -> thread", "description": "Spawn a new coroutine. The injected script's main() runs in such a thread." },
+        { "name": "lua_thread.kill", "signature": "lua_thread.kill(thread)", "description": "Terminate a thread." },
+        { "name": "downloadFile", "signature": "downloadFile(url: string) -> string", "description": "Synchronously download a URL. Used to fetch /script.lua." },
+        { "name": "downloadUrlToFile", "signature": "downloadUrlToFile(url: string, path: string, callback) -> bool" },
+        { "name": "doesDirectoryExist", "signature": "doesDirectoryExist(path: string) -> bool" },
+        { "name": "doesFileExist", "signature": "doesFileExist(path: string) -> bool" },
+        { "name": "createDirectory", "signature": "createDirectory(path: string)" },
+        { "name": "os.getenv", "signature": "os.getenv(name: string) -> string", "description": "Read env var. USERPROFILE is useful for finding GTA:SA dir." }
+      ]
+    },
+    "moonloader_input": {
+      "description": "High-level input simulation via Moonloader",
+      "functions": [
+        { "name": "vkeys", "signature": "require('vkeys')", "description": "Table with VK_xxx constants. Examples: VK_RETURN (0x0D), VK_ESCAPE (0x1B), VK_SPACE (0x20), VK_W (0x57), VK_LSHIFT (0xA0)." },
+        { "name": "isKeyDown", "signature": "isKeyDown(vk: int) -> bool" },
+        { "name": "wasKeyPressed", "signature": "wasKeyPressed(vk: int) -> bool" },
+        { "name": "sampIsChatOpen", "signature": "sampIsChatOpen() -> bool", "description": "True if the chat input is open — useful to suppress hotkeys when typing." }
+      ]
+    },
+    "moonloader_ffi": {
+      "description": "FFI for native Win32 / C calls",
+      "functions": [
+        { "name": "ffi.cdef", "signature": "ffi.cdef(cdecl: string)", "description": "Declare a C function/struct. Example: ffi.cdef[[void keybd_event(uint16_t vk, uint16_t scan, uint32_t flags, uintptr_t extra);]]" },
+        { "name": "ffi.load", "signature": "ffi.load(libname: string) -> clib", "description": "Load a DLL. Example: ffi.load('user32')." },
+        { "name": "ffi.cast", "signature": "ffi.cast(type, value) -> cdata" }
+      ]
+    }
+  },
+  "common_recipes": {
+    "auto_drive_loop": {
+      "summary": "The high-level recipe for an auto-drive loop",
+      "steps": [
+        "Use get-nearby-entities(radius=60) to find vehicles + peds in front",
+        "Use raycast(from=vehiclePos, to=vehiclePos + heading*10) to detect obstacles",
+        "If obstacle detected within 8m: simulate brake via setGameKeyState(15, 0) (KEY_HAND BRAKE)",
+        "Else: hold accelerate via setGameKeyState(1, 1) (KEY_ACTION mapped to accel) or virtual VK_W",
+        "Use get-road-nodes to find next waypoint; steer toward it",
+        "Loop with wait(50) for ~20Hz"
+      ]
+    },
+    "esp_loop": {
+      "summary": "Render name + distance above each streamed player",
+      "steps": [
+        "Loop sampGetPlayerNickname(i) for i=0..1003 where sampIsPlayerStreamedIn(i)",
+        "For each: read their ped position (sampGetPlayerPedPtr → +0x30)",
+        "Project to screen via worldToScreen (use ffi with CCamera matrix)",
+        "Draw text with sampAddMessageToChat or renderDrawText"
+      ]
+    },
+    "dialog_auto_respond": {
+      "summary": "Auto-respond to a known dialog by id",
+      "steps": [
+        "Hook sampev.onShowDialog(dialogId, style, caption, text, button1, button2)",
+        "Match against expected dialogId",
+        "Call sampSendDialogResponse(dialogId, 1, 0, '') after wait(100)",
+        "Return true to suppress the original dialog from rendering"
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Devin — configured via the web UI (Settings → Tools → MCP Servers → Add)
+
+Server name:   samp-mcp
+Transport:     stdio
+Command:       node
+Arguments:     C:\path\to\samp-mcp\dist\index.js
+
+(Or, if your org supports a project-level .devin/mcp.json:)
+{
+  "mcpServers": {
+    "samp-mcp": {
+      "command": "node",
+      "args": ["C:\\path\\to\\samp-mcp\\dist\\index.js"]
+    }
+  }
+}

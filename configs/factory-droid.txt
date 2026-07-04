@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "samp-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["C:\\path\\to\\samp-mcp\\dist\\index.js"]
+    }
+  }
+}
