@@ -120,6 +120,8 @@ export function SendToClient(
 /**
  * Dispatch to the active client (or to an explicit clientId if data carries one).
  * Throws if no clients are connected.
+ *
+ * Wraps SendToClientAndWait with tool-call recording middleware.
  */
 export async function dispatch<T = unknown>(
   type: string,
@@ -134,16 +136,51 @@ export async function dispatch<T = unknown>(
       "No active SAMP client. Make sure Moonloader + connector.lua are loaded.",
     );
   }
-  const res = await SendToClientAndWait(
-    client,
-    type,
-    data,
-    opts.timeoutMs ?? DEFAULT_DISPATCH_TIMEOUT,
-  );
-  if (!res.success) {
-    throw new Error(res.error ?? `command "${type}" failed`);
+  // Tool call recording — start
+  let callId: number | null = null;
+  try {
+    // Lazy import to avoid circular dep at module load.
+    const { recordToolCallStart } = await import("./tool-call-recorder.js");
+    callId = recordToolCallStart(type, data, client.clientId);
+  } catch {
+    /* recorder not available — skip */
   }
-  return res.output as T;
+
+  try {
+    const res = await SendToClientAndWait(
+      client,
+      type,
+      data,
+      opts.timeoutMs ?? DEFAULT_DISPATCH_TIMEOUT,
+    );
+    if (!res.success) {
+      throw new Error(res.error ?? `command "${type}" failed`);
+    }
+    // Tool call recording — success
+    if (callId !== null) {
+      try {
+        const { recordToolCallEnd } = await import("./tool-call-recorder.js");
+        const outSize = typeof res.output === "string"
+          ? res.output.length
+          : JSON.stringify(res.output ?? "").length;
+        recordToolCallEnd(callId, true, null, outSize);
+      } catch {
+        /* ignore */
+      }
+    }
+    return res.output as T;
+  } catch (e) {
+    // Tool call recording — failure
+    if (callId !== null) {
+      try {
+        const { recordToolCallEnd } = await import("./tool-call-recorder.js");
+        recordToolCallEnd(callId, false, (e as Error).message, 0);
+      } catch {
+        /* ignore */
+      }
+    }
+    throw e;
+  }
 }
 
 /** Fire-and-forget dispatch — no wait, no response. */

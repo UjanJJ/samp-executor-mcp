@@ -18,20 +18,36 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerAllTools, INSTRUCTIONS } from "./tools/index.js";
 import { boot } from "./bridge/boot.js";
+import { startWatcher } from "./bridge/handlers/shared/hot-reload-watcher.js";
+import { initSandbox, isSandboxed, listBlockedTools } from "./bridge/handlers/shared/sandbox.js";
 
 async function main(): Promise<void> {
+  // Initialize sandbox mode from env / CLI flag.
+  initSandbox();
+
   // Start the bridge (HTTP+WS server) first — the connector.lua connects to it.
   boot();
+
+  // Start hot-reload watcher (auto-reloads scripts/ changes in Moonloader).
+  // Disabled in sandbox mode (no injects allowed there).
+  if (!isSandboxed()) {
+    startWatcher();
+  }
 
   // Then start the MCP server on stdio.
   const server = new McpServer({
     name: "samp-mcp",
-    version: "0.1.0",
+    version: "0.2.0",
   });
 
   registerAllTools(server);
 
   // The instructions are written to stderr so they're visible in MCP client logs.
+  if (isSandboxed()) {
+    process.stderr.write(
+      `[samp-mcp] Blocked tools in sandbox: ${listBlockedTools().join(", ")}\n`,
+    );
+  }
   process.stderr.write(`[samp-mcp] ${INSTRUCTIONS.length} chars of instructions available\n`);
 
   const transport = new StdioServerTransport();

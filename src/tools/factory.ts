@@ -17,6 +17,7 @@ import {
   setActiveClient,
   clientStamp,
 } from "../bridge/handlers/shared/registry.js";
+import { isToolBlocked, isSandboxed } from "../bridge/handlers/shared/sandbox.js";
 
 export interface SendAndWaitOpts {
   type: string;
@@ -29,9 +30,18 @@ export interface SendAndWaitOpts {
   stampClient?: boolean;
 }
 
+/**
+ * sendAndWait — dispatch to active client.
+ * Honors sandbox mode: blocked tools throw with a clear error.
+ */
 export async function sendAndWait<T = unknown>(
   opts: SendAndWaitOpts,
 ): Promise<T> {
+  if (isToolBlocked(opts.type)) {
+    throw new Error(
+      `Tool "${opts.type}" is blocked in sandbox mode. Restart without --sandbox to enable.`,
+    );
+  }
   return dispatch<T>(opts.type, opts.data ?? {}, {
     clientId: opts.clientId,
     timeoutMs: opts.timeoutMs,
@@ -43,6 +53,12 @@ export function sendFireAndForget(
   data: unknown = {},
   clientId?: string,
 ): { ok: boolean; error?: string } {
+  if (isToolBlocked(type)) {
+    return {
+      ok: false,
+      error: `Tool "${type}" is blocked in sandbox mode. Restart without --sandbox to enable.`,
+    };
+  }
   return dispatchFireAndForget(type, data, { clientId });
 }
 
@@ -94,9 +110,12 @@ export type ToolRegister = (server: McpServer) => void;
 /** Helper for resolving clientId from optional hint. */
 export function resolveClientId(hint?: string): string | undefined {
   if (!hint) return undefined;
-  // Try exact, then prefix (which also sets active).
   const exact = getClient(hint);
   if (exact) return exact.clientId;
   const matched = setActiveClient(hint);
   return matched?.clientId;
 }
+
+/** Expose sandbox state for tools that want to mention it in their output. */
+export { isSandboxed };
+

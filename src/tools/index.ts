@@ -45,6 +45,14 @@ import { register as listTemplates } from "./impl/list-templates.js";
 import { register as getTemplate } from "./impl/get-template.js";
 import { register as getSampFunctionReference } from "./impl/get-samp-function-reference.js";
 import { register as getResourceDoc } from "./impl/get-resource-doc.js";
+import { register as getMoonloaderLog } from "./impl/get-moonloader-log.js";
+import { register as validateMemoryLayout } from "./impl/validate-memory-layout.js";
+import { register as detectSampVersion } from "./impl/detect-samp-version.js";
+import { register as memorySnapshot } from "./impl/memory-snapshot.js";
+import { register as getRoadNodes } from "./impl/get-road-nodes.js";
+import { register as findPath } from "./impl/find-path.js";
+import { register as getServerProfile } from "./impl/get-server-profile.js";
+import { register as getToolCallLog } from "./impl/get-tool-call-log.js";
 
 const ALL_TOOLS: ToolRegister[] = [
   listClients,
@@ -74,22 +82,33 @@ const ALL_TOOLS: ToolRegister[] = [
   listSavedScripts,
   getSavedScript,
   deleteSavedScript,
-  // NEW: world / spatial tools
+  // World / spatial
   getNearbyEntities,
   raycast,
   getVehicleDetails,
   getCameraState,
   getScreenState,
-  // NEW: server context
+  // Server context
   getEventHistory,
   discoverServer,
-  // NEW: script dev workflow
+  getServerProfile,
+  // Dev workflow
   watchScriptOutput,
   reloadScript,
   listTemplates,
   getTemplate,
   getSampFunctionReference,
   getResourceDoc,
+  // NEW: safety / debugging
+  getMoonloaderLog,
+  validateMemoryLayout,
+  detectSampVersion,
+  memorySnapshot,
+  // NEW: pathfinding
+  getRoadNodes,
+  findPath,
+  // NEW: audit
+  getToolCallLog,
 ];
 
 export function registerAllTools(server: McpServer): void {

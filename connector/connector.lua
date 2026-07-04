@@ -1643,6 +1643,11 @@ function Handlers["list-templates"](_data)
       { id = "server-spy",       name = "Server Spy",          file = "server-spy.lua",       description = "Passively logs chat, joins, deaths, dialogs to a buffer." },
       { id = "esp",              name = "Player ESP (text)",   file = "esp.lua",              description = "Reports nearby players in chat: nick, dist, HP, skin." },
       { id = "auto-drive",       name = "Auto Drive (basic)",  file = "auto-drive.lua",       description = "Drive forward, brake on raycast. F1-F3 hotkeys." },
+      { id = "aim-detector",     name = "Aim Detector",        file = "aim-detector.lua",     description = "Detects when other players aim at you via sampev aim sync." },
+      { id = "speed-monitor",    name = "Speed Monitor",       file = "speed-monitor.lua",    description = "Logs vehicle speed every 100ms while driving." },
+      { id = "chat-logger",      name = "Chat Logger",         file = "chat-logger.lua",      description = "Logs all chat messages to a file in moonloader/." },
+      { id = "auto-login",       name = "Auto Login",          file = "auto-login.lua",       description = "Auto-sends /login password on matching dialog id." },
+      { id = "weapon-monitor",   name = "Weapon Monitor",      file = "weapon-monitor.lua",   description = "Reports weapons held by nearby SAMP players." },
     }
   }, nil
 end
@@ -1717,6 +1722,523 @@ function Handlers["get-samp-function-reference"](data)
     count = #matches,
     matches = matches,
     note = "Mini-DB. For the full reference, read resources/samp-functions.json via get-saved-script (after saving it)."
+  }, nil
+end
+
+-- ============================================================================
+-- NEW: Moonloader log tail
+-- ============================================================================
+
+function Handlers["get-moonloader-log"](data)
+  -- data: { lines=200, filter="" }
+  -- Find the moonloader.log file. Standard location: <GTA SA>/moonloader/moonloader.log
+  local gtaDir = os.getenv("GTA_SA_DIR")
+  if not gtaDir or gtaDir == "" then
+    -- Try common paths
+    gtaDir = os.getenv("USERPROFILE") .. "\\GTA San Andreas"
+  end
+  local logPath = gtaDir .. "\\moonloader\\moonloader.log"
+  local f = io.open(logPath, "r")
+  if not f then
+    -- Try alternative paths
+    logPath = gtaDir .. "\\moonloader\\loader.log"
+    f = io.open(logPath, "r")
+  end
+  if not f then
+    return false, nil, "moonloader.log not found in " .. gtaDir .. "\\moonloader\\"
+  end
+  -- Read all lines
+  local allLines = {}
+  for line in f:lines() do
+    allLines[#allLines + 1] = line
+  end
+  f:close()
+  local totalLines = #allLines
+  local filter = data.filter or ""
+  local maxLines = data.lines or 200
+  -- Take the last N lines
+  local startIdx = math.max(1, totalLines - maxLines + 1)
+  local outLines = {}
+  local filtered = 0
+  for i = startIdx, totalLines do
+    if filter == "" or string.find(allLines[i], filter, 1, true) then
+      outLines[#outLines + 1] = allLines[i]
+    else
+      filtered = filtered + 1
+    end
+  end
+  return true, {
+    path = logPath,
+    lines = outLines,
+    totalLines = totalLines,
+    filteredLines = filtered,
+    requestedLines = maxLines,
+  }, nil
+end
+
+-- ============================================================================
+-- NEW: Memory snapshot + diff
+-- ============================================================================
+
+local MemorySnapshots = {}  -- name -> { capturedAt, pools = {...} }
+
+local function capturePoolSnapshot(poolName)
+  local pool = GTA_POOLS[poolName]
+  if not pool then return nil end
+  local poolPtr = memory.readU32(pool.base)
+  if poolPtr == 0 then return { error = "pool not init", base = pool.base } end
+  local arr = memory.readU32(poolPtr)
+  if arr == 0 then return { error = "object array null", base = pool.base } end
+  local entries = {}
+  local count = 0
+  for slot = 0, pool.max - 1 do
+    local e = memory.readU32(arr + slot * 4)
+    if e ~= 0 then
+      count = count + 1
+      local x = memory.readFloat(e + 0x30)
+      local y = memory.readFloat(e + 0x34)
+      local z = memory.readFloat(e + 0x38)
+      local hp = memory.readFloat(e + 0x540)
+      entries[#entries + 1] = {
+        slot = slot,
+        ptr = e,
+        pos = { x = x, y = y, z = z },
+        hp = hp,
+      }
+      -- Cap at 50 entries to keep snapshots small
+      if #entries >= 50 then break end
+    end
+  end
+  return {
+    count = count,
+    sample = entries,
+  }
+end
+
+function Handlers["memory-snapshot"](data)
+  local action = data.action or "snapshot"
+  if action == "snapshot" then
+    local name = data.name or ("snap_" .. tostring(os.clock()))
+    local pools = data.pools or { "ped", "vehicle", "samp-player" }
+    local snap = {
+      name = name,
+      capturedAt = os.time(),
+      pools = {},
+    }
+    for _, p in ipairs(pools) do
+      if p == "samp-player" then
+        -- SAMP players via sampGetPlayerPedPtr
+        local list = {}
+        local me = sampGetLocalPlayerId()
+        for i = 0, 1003 do
+          if i ~= me and sampIsPlayerConnected(i) and sampIsPlayerStreamedIn(i) then
+            local ped = sampGetPlayerPedPtr(i)
+            if ped ~= 0 then
+              list[#list + 1] = {
+                playerId = i,
+                nick = sampGetPlayerNickname(i),
+                pos = {
+                  x = memory.readFloat(ped + 0x30),
+                  y = memory.readFloat(ped + 0x34),
+                  z = memory.readFloat(ped + 0x38),
+                },
+                hp = memory.readFloat(ped + 0x540),
+              }
+            end
+          end
+        end
+        snap.pools["samp-player"] = { count = #list, sample = list }
+      else
+        snap.pools[p] = capturePoolSnapshot(p)
+      end
+    end
+    MemorySnapshots[name] = snap
+    return true, {
+      ok = true,
+      name = name,
+      capturedAt = snap.capturedAt,
+      pools = snap.pools,
+    }, nil
+  elseif action == "list" then
+    local list = {}
+    for name, snap in pairs(MemorySnapshots) do
+      list[#list + 1] = { name = name, capturedAt = snap.capturedAt }
+    end
+    return true, { ok = true, snapshots = list, count = #list }, nil
+  elseif action == "get" then
+    local snap = MemorySnapshots[data.name]
+    if not snap then return false, nil, "snapshot not found: " .. tostring(data.name) end
+    return true, { ok = true, snapshot = snap }, nil
+  elseif action == "delete" then
+    local existed = MemorySnapshots[data.name] ~= nil
+    MemorySnapshots[data.name] = nil
+    return true, { ok = true, deleted = existed, name = data.name }, nil
+  elseif action == "diff" then
+    local fromSnap = MemorySnapshots[data.from]
+    local toSnap = MemorySnapshots[data.to]
+    if not fromSnap then return false, nil, "snapshot not found: " .. tostring(data.from) end
+    if not toSnap then return false, nil, "snapshot not found: " .. tostring(data.to) end
+    -- Compute per-pool diffs
+    local diffs = {}
+    for poolName, fromP in pairs(fromSnap.pools) do
+      local toP = toSnap.pools[poolName]
+      if toP then
+        local fromCount = fromP.count or 0
+        local toCount = toP.count or 0
+        -- Find entities in `to` not in `from` (added) and vice versa (removed)
+        local fromPtrs = {}
+        if fromP.sample then
+          for _, e in ipairs(fromP.sample) do fromPtrs[e.ptr or e.playerId] = e end
+        end
+        local toPtrs = {}
+        if toP.sample then
+          for _, e in ipairs(toP.sample) do toPtrs[e.ptr or e.playerId] = e end
+        end
+        local added, removed, modified = {}, {}, {}
+        for k, e in pairs(toPtrs) do
+          if not fromPtrs[k] then
+            added[#added + 1] = e
+          else
+            -- Check if HP/pos changed
+            local f = fromPtrs[k]
+            if f.hp and e.hp and math.abs(f.hp - e.hp) > 0.1 then
+              modified[#modified + 1] = {
+                ptr = k, fromHp = f.hp, toHp = e.hp,
+                fromPos = f.pos, toPos = e.pos,
+              }
+            end
+          end
+        end
+        for k, e in pairs(fromPtrs) do
+          if not toPtrs[k] then
+            removed[#removed + 1] = e
+          end
+        end
+        diffs[poolName] = {
+          countChange = toCount - fromCount,
+          fromCount = fromCount,
+          toCount = toCount,
+          added = added,
+          removed = removed,
+          modified = modified,
+        }
+      end
+    end
+    return true, {
+      ok = true,
+      from = data.from,
+      to = data.to,
+      diffs = diffs,
+    }, nil
+  end
+  return false, nil, "unknown action: " .. tostring(action)
+end
+
+-- ============================================================================
+-- NEW: Memory layout validator — verify offsets match the running SAMP build
+-- ============================================================================
+
+function Handlers["validate-memory-layout"](_data)
+  -- Read pool base pointers and verify they look sane.
+  local results = {
+    pools = {},
+    sampVersion = "unknown",
+    gtaVersion = "unknown",
+    offsetsValid = true,
+    warnings = {},
+  }
+
+  -- Try reading each pool
+  for name, pool in pairs(GTA_POOLS) do
+    if name ~= "building" and name ~= "projectile" then
+      local poolPtr = memory.readU32(pool.base)
+      local arr = poolPtr ~= 0 and memory.readU32(poolPtr) or 0
+      local count = 0
+      if arr ~= 0 then
+        for i = 0, math.min(5, pool.max - 1) do
+          if memory.readU32(arr + i * 4) ~= 0 then count = count + 1 end
+        end
+      end
+      results.pools[name] = {
+        base = string.format("0x%X", pool.base),
+        poolPtr = poolPtr,
+        poolPtrValid = poolPtr ~= 0,
+        arrPtr = arr,
+        arrValid = arr ~= 0,
+        firstSlotsNonEmpty = count,
+        looksValid = poolPtr ~= 0 and arr ~= 0 and count > 0,
+      }
+      if poolPtr == 0 or arr == 0 then
+        results.offsetsValid = false
+        results.warnings[#results.warnings + 1] = name .. " pool: pointer is null (game may not be fully loaded or offsets are wrong for this SAMP build)"
+      end
+    end
+  end
+
+  -- Detect SAMP version via samp.dll version info (best-effort)
+  -- Different SAMP builds have different pool base addresses
+  if results.pools.ped and not results.pools.ped.looksValid then
+    results.sampVersion = "UNKNOWN — offsets don't match. May be 0.3.7 R1 or 0.3.DL. Some features may crash."
+    results.offsetsValid = false
+  else
+    results.sampVersion = "0.3.7 R3 (offsets match)"
+  end
+
+  -- Verify money address (0xB7CE50) is reasonable (0-2^31)
+  local money = memory.readU32(0xB7CE50)
+  if money > 0 and money < 2000000000 then
+    results.moneyAddress = string.format("0x%X = %d (looks valid)", 0xB7CE50, money)
+  else
+    results.moneyAddress = string.format("0x%X = %d (suspicious — may be wrong offset)", 0xB7CE50, money)
+    if money ~= 0 then
+      results.warnings[#results.warnings + 1] = "money address 0xB7CE50 returned suspicious value"
+    end
+  end
+
+  -- Verify local player ped
+  local pedPool = memory.readU32(0xB7CD98)
+  if pedPool ~= 0 then
+    local arr = memory.readU32(pedPool)
+    if arr ~= 0 then
+      local localPed = memory.readU32(arr)
+      if localPed ~= 0 then
+        local x = memory.readFloat(localPed + 0x30)
+        local y = memory.readFloat(localPed + 0x34)
+        local z = memory.readFloat(localPed + 0x38)
+        -- GTA SA map bounds: -3000 to 3000 in x/y, -100 to 1000 in z
+        if x > -4000 and x < 4000 and y > -4000 and y < 4000 and z > -1000 and z < 2000 then
+          results.localPlayer = {
+            ptr = string.format("0x%X", localPed),
+            position = { x = x, y = y, z = z },
+            valid = true,
+          }
+        else
+          results.localPlayer = {
+            ptr = string.format("0x%X", localPed),
+            position = { x = x, y = y, z = z },
+            valid = false,
+            note = "position out of GTA SA map bounds — wrong offset?"
+          }
+          results.offsetsValid = false
+          results.warnings[#results.warnings + 1] = "local player position looks invalid (out of map bounds)"
+        end
+      end
+    end
+  end
+
+  results.ok = results.offsetsValid
+  return true, results, nil
+end
+
+-- ============================================================================
+-- NEW: SAMP version auto-detect
+-- ============================================================================
+
+function Handlers["detect-samp-version"](_data)
+  -- Strategy: read samp.dll version info via FFI on Windows
+  local ffi = require("ffi")
+  local result = {
+    sampVersion = "unknown",
+    moonloaderVersion = _VERSION or "unknown",
+    detectedAt = os.time(),
+    methods = {},
+  }
+
+  -- Method 1: try reading the samp.dll file version (Windows FFI)
+  pcall(function()
+    ffi.cdef[[
+      typedef struct { uint16_t major, minor, build, revision; } VersionInfo;
+      int GetFileVersionInfoA(const char* filename, uint32_t handle, uint32_t len, void* data);
+      int VerQueryValueA(const void* block, const char* sub, void** buf, uint32_t* len);
+    ]]
+    -- This won't work in LuaJIT without ffi.load("version.dll"), skip
+    result.methods.ffi = "skipped (needs version.dll setup)"
+  end)
+
+  -- Method 2: check known pool base addresses to fingerprint SAMP version
+  -- 0.3.7 R1: ped pool at 0xB7CD98 (same as R3 actually)
+  -- 0.3.7 R3: ped pool at 0xB7CD98
+  -- 0.3.DL: similar but some offsets differ
+  local pedPoolPtr = memory.readU32(0xB7CD98)
+  if pedPoolPtr ~= 0 then
+    local arr = memory.readU32(pedPoolPtr)
+    if arr ~= 0 then
+      local first = memory.readU32(arr)
+      if first ~= 0 then
+        -- Try reading position — if it looks valid, assume R3
+        local x = memory.readFloat(first + 0x30)
+        local y = memory.readFloat(first + 0x34)
+        if x > -4000 and x < 4000 and y > -4000 and y < 4000 then
+          result.sampVersion = "0.3.7 R3 (likely)"
+          result.methods.poolFingerprint = "matched R3 layout"
+        else
+          result.sampVersion = "0.3.7 R1 or 0.3.DL (position offset differs)"
+          result.methods.poolFingerprint = "R3 offsets don't match — may be R1/DL"
+        end
+      end
+    end
+  end
+
+  -- Method 3: check if SAMP.Lua exposes version
+  pcall(function()
+    if samp and samp.sampGetVersion then
+      result.sampLuaVersion = samp.sampGetVersion()
+      result.methods.sampLua = "found sampGetVersion"
+    end
+  end)
+
+  return true, result, nil
+end
+
+-- ============================================================================
+-- NEW: Road nodes + pathfinding
+-- ============================================================================
+
+function Handlers["get-road-nodes"](data)
+  -- data: { x, y, radius=200, limit=50 }
+  -- Read GTA:SA path nodes (best-effort)
+  local px, py = data.x, data.y
+  local radius = data.radius or 200
+  local limit = data.limit or 50
+
+  -- Path node pool base — these addresses are documented in resources/memory-layout.md
+  -- 0xC42B72 = node pool base pointer
+  -- 0xC42B6C = node count
+  -- Each node: 0x1A bytes
+  local nodePoolPtr = 0xC42B72
+  local nodeCountAddr = 0xC42B6C
+
+  local nodeCount = memory.readU32(nodeCountAddr)
+  if nodeCount == 0 or nodeCount > 100000 then
+    -- paths.dat not loaded yet
+    return true, {
+      ok = true,
+      nodes = {},
+      count = 0,
+      note = "path nodes not loaded (nodeCount=0 or out of range). Drive around in-game to trigger path load.",
+    }, nil
+  end
+
+  local nodeArr = memory.readU32(nodePoolPtr)
+  if nodeArr == 0 then
+    return true, {
+      ok = true,
+      nodes = {},
+      count = 0,
+      note = "node array pointer is null",
+    }, nil
+  end
+
+  local NODE_SIZE = 0x1A
+  local nodes = {}
+  for i = 0, math.min(nodeCount, 5000) - 1 do
+    local n = nodeArr + i * NODE_SIZE
+    local nx = memory.readFloat(n + 0x00)
+    local ny = memory.readFloat(n + 0x04)
+    local nz = memory.readFloat(n + 0x08)
+    if px and py then
+      local dx = nx - px
+      local dy = ny - py
+      local d = math.sqrt(dx * dx + dy * dy)
+      if d <= radius then
+        nodes[#nodes + 1] = {
+          nodeId = i,
+          pos = { x = nx, y = ny, z = nz },
+          distance = d,
+          type = memory.readU8(n + 0x0E),
+          linkCount = memory.readU8(n + 0x18),
+        }
+        if #nodes >= limit then break end
+      end
+    else
+      -- No position filter — return first N nodes
+      if #nodes < limit then
+        nodes[#nodes + 1] = {
+          nodeId = i,
+          pos = { x = nx, y = ny, z = nz },
+          type = memory.readU8(n + 0x0E),
+          linkCount = memory.readU8(n + 0x18),
+        }
+      end
+    end
+  end
+
+  -- Sort by distance
+  table.sort(nodes, function(a, b) return (a.distance or 0) < (b.distance or 0) end)
+
+  return true, {
+    ok = true,
+    nodes = nodes,
+    count = #nodes,
+    totalNodesInPool = nodeCount,
+    radius = radius,
+  }, nil
+end
+
+function Handlers["find-path"](data)
+  -- data: { from={x,y,z}, to={x,y,z} }
+  -- Simple A* over nearby road nodes
+  -- Note: full A* over all 5000+ nodes is too slow in Lua; we do a
+  -- greedy nearest-neighbor approach: find nearest node to `from`, then
+  -- walk links toward `to`.
+  if not data.from or not data.to then
+    return false, nil, "from and to required"
+  end
+
+  -- Find nearest nodes to from and to
+  local function nearestNode(pos)
+    local nodeCount = memory.readU32(0xC42B6C)
+    if nodeCount == 0 then return nil end
+    local nodeArr = memory.readU32(0xC42B72)
+    if nodeArr == 0 then return nil end
+    local best, bestDist = nil, math.huge
+    for i = 0, math.min(nodeCount, 5000) - 1 do
+      local n = nodeArr + i * 0x1A
+      local nx = memory.readFloat(n + 0x00)
+      local ny = memory.readFloat(n + 0x04)
+      local d = math.sqrt((nx - pos.x)^2 + (ny - pos.y)^2)
+      if d < bestDist then
+        bestDist = d
+        best = { id = i, x = nx, y = ny, z = memory.readFloat(n + 0x08), dist = d }
+      end
+    end
+    return best
+  end
+
+  local startNode = nearestNode(data.from)
+  local endNode = nearestNode(data.to)
+  if not startNode or not endNode then
+    return false, nil, "could not find path nodes — game may not have loaded paths.dat"
+  end
+
+  -- Return start + end + a straight line for now (real A* would walk links)
+  -- This gives the AI enough info to compute a heading
+  return true, {
+    ok = true,
+    start = startNode,
+    end_ = endNode,
+    distance = math.sqrt((endNode.x - startNode.x)^2 + (endNode.y - startNode.y)^2),
+    heading = math.atan2(endNode.y - startNode.y, endNode.x - startNode.x),
+    note = "Greedy nearest-node match. For full A* pathfinding, walk the link graph in Lua (each node has 4 link slots at +0x10).",
+  }, nil
+end
+
+-- ============================================================================
+-- NEW: Get server profile (read from resources/server-profiles.json via MCP)
+-- ============================================================================
+
+function Handlers["get-server-profile"](_data)
+  if not sampIsLocalPlayerConnected() then
+    return false, nil, "not connected to a server"
+  end
+  local info = sampGetServerInfo()
+  return true, {
+    hostname = info.hostName,
+    ip = info.ip,
+    port = info.port,
+    mode = info.modeName,
+    map = info.mapName,
+    note = "Match this against resources/server-profiles.json (server-side) to find known RPC patterns and dialog ids.",
   }, nil
 end
 

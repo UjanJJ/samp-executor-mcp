@@ -1,0 +1,106 @@
+{
+  "version": "1.0",
+  "description": "Database of known SAMP servers with their RPC patterns, dialog ids, and common commands. Used by get-server-profile MCP tool and /api/server-profiles endpoint. Extend with your own findings — submit PRs to add more servers.",
+  "servers": [
+    {
+      "id": "arizona-rp",
+      "name": "Arizona RP",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": ["arizona", "arz", "ar-rp"],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [
+        { "id": 1, "description": "Login dialog (password input)", "autoResponse": null },
+        { "id": 8192, "description": "Welcome / rules dialog", "autoResponse": "button=1" },
+        { "id": 8193, "description": "Spawn selection", "autoResponse": null }
+      ],
+      "commonCommands": ["/login", "/register", "/menu", "/help", "/time", "/fix", "/heal"],
+      "rpcPatterns": [
+        { "id": 0x40, "name": "ShowDialog", "direction": "in" },
+        { "id": 0x0D, "name": "Chat", "direction": "in" },
+        { "id": 0x4F, "name": "SendDialogResponse", "direction": "out" }
+      ],
+      "notes": "Largest RU SAMP RP server. Anti-cheat detects speedhacks and teleport. Memory writes risky — use read-only."
+    },
+    {
+      "id": "srv-rp",
+      "name": "SRV RP",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": ["srv", "s-r-v"],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [
+        { "id": 1, "description": "Login", "autoResponse": null }
+      ],
+      "commonCommands": ["/login", "/register", "/menu"],
+      "rpcPatterns": [],
+      "notes": "Russian RP server. Strict anti-cheat. Avoid memory writes."
+    },
+    {
+      "id": "phoenix-rp",
+      "name": "Phoenix RP",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": ["phoenix", "phx"],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [],
+      "commonCommands": ["/login", "/register", "/help"],
+      "rpcPatterns": [],
+      "notes": "RU RP server. Standard SAMP RPC patterns."
+    },
+    {
+      "id": "nevada-rp",
+      "name": "Nevada RP",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": ["nevada"],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [],
+      "commonCommands": ["/login", "/menu"],
+      "rpcPatterns": [],
+      "notes": "RU RP server."
+    },
+    {
+      "id": "diamond-rp",
+      "name": "Diamond RP",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": ["diamond"],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [],
+      "commonCommands": ["/login", "/register", "/time"],
+      "rpcPatterns": [],
+      "notes": "RU RP server with custom anti-cheat. Avoid memory writes."
+    },
+    {
+      "id": "gambit-rp",
+      "name": "Gambit RP",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": ["gambit"],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [],
+      "commonCommands": ["/login", "/menu"],
+      "rpcPatterns": [],
+      "notes": "RU RP server."
+    },
+    {
+      "id": "samp-0.3.7-default",
+      "name": "Default SA-MP 0.3.7 Server",
+      "ip": null,
+      "port": null,
+      "hostnamePatterns": [],
+      "sampVersion": "0.3.7 R3",
+      "commonDialogIds": [
+        { "id": 0, "description": "Generic dialog id 0", "autoResponse": null }
+      ],
+      "commonCommands": ["/help", "/time", "/version"],
+      "rpcPatterns": [
+        { "id": 0x18, "name": "ServerJoin", "direction": "in" },
+        { "id": 0x19, "name": "ServerQuit", "direction": "in" },
+        { "id": 0x40, "name": "ShowDialog", "direction": "in" }
+      ],
+      "notes": "Default SAMP 0.3.7 R3 server (no mods). Standard RPC patterns."
+    }
+  ]
+}

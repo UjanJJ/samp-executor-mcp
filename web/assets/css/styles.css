@@ -824,3 +824,49 @@ html, body {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
 }
+
+/* ============================================================
+   Dashboard
+   ============================================================ */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--spacing-16);
+  margin-bottom: var(--spacing-24);
+}
+
+.dash-card {
+  background: var(--color-slate);
+  border: 1px solid rgba(216, 234, 255, 0.08);
+  border-radius: var(--radius-cards);
+  padding: var(--spacing-20);
+}
+
+.dash-card-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-fog);
+  margin-bottom: var(--spacing-8);
+}
+
+.dash-card-value {
+  font-family: var(--font-monument);
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--color-ice-white);
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   Monaco overrides
+   ============================================================ */
+#monaco-container .monaco-editor,
+#monaco-container .monaco-editor .overflow-guard {
+  border-radius: 0 0 var(--radius-cards) var(--radius-cards);
+}
+
+.monaco-editor, .monaco-editor-background, .monaco-editor .margin {
+  background-color: #1e1e1e !important;
+}

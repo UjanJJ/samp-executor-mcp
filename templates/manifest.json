@@ -1,82 +1,16 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "templates": [
-    {
-      "id": "hp-monitor",
-      "name": "HP Monitor",
-      "file": "hp-monitor.lua",
-      "description": "Simplest template — prints local player HP/armor/money every second. Good first test of save+inject workflow.",
-      "tags": ["beginner", "monitoring", "player-state"],
-      "useCases": [
-        "Verify save-lua-script + inject-lua-script works",
-        "Track HP during combat",
-        "Detect HP modifications by server"
-      ]
-    },
-    {
-      "id": "anti-afk",
-      "name": "Anti-AFK",
-      "file": "anti-afk.lua",
-      "description": "Sends periodic rotation updates so the server doesn't flag the player as idle. Customizable interval.",
-      "tags": ["utility", "farming", "anti-kick"],
-      "useCases": [
-        "Stay online on farming servers",
-        "Prevent auto-kick on long sessions",
-        "Maintain session during queue"
-      ]
-    },
-    {
-      "id": "dialog-responder",
-      "name": "Dialog Responder",
-      "file": "dialog-responder.lua",
-      "description": "Auto-responds to known SAMP dialogs by id. Configure rules in DIALOG_RULES table. Use rpc-spy-control first to find dialog ids.",
-      "tags": ["automation", "dialogs", "configurable"],
-      "useCases": [
-        "Auto-login dialogs",
-        "Skip welcome dialogs",
-        "Auto-confirm trades/transfers"
-      ]
-    },
-    {
-      "id": "server-spy",
-      "name": "Server Spy",
-      "file": "server-spy.lua",
-      "description": "Passively observes server events: chat, joins, quits, deaths, dialogs. Stores in _G.SERVER_SPY_EVENTS buffer. Extend with more sampev hooks.",
-      "tags": ["monitoring", "events", "extensible"],
-      "useCases": [
-        "Track server activity",
-        "Build a chat log",
-        "Detect player patterns"
-      ]
-    },
-    {
-      "id": "esp",
-      "name": "Player ESP (text)",
-      "file": "esp.lua",
-      "description": "Reports nearby players (within 80m) via chat every 2s: nickname, distance, HP, armor, skin. Text-only — no on-screen rendering.",
-      "tags": ["visibility", "players", "spatial"],
-      "useCases": [
-        "Spot nearby threats",
-        "Track friendlies in DM zones",
-        "Audit who's near you"
-      ]
-    },
-    {
-      "id": "auto-drive",
-      "name": "Auto Drive (basic)",
-      "file": "auto-drive.lua",
-      "description": "Basic auto-driving: drives forward, brakes on raycast obstacle, F1-F3 hotkeys. Starting point — extend with road-node pathfinding for real navigation.",
-      "tags": ["vehicle", "navigation", "advanced", "raycast"],
-      "useCases": [
-        "Drive long distances AFK",
-        "Base for route-following",
-        "Test collision detection"
-      ],
-      "limitations": [
-        "No pathfinding — drives straight only",
-        "Brakes but doesn't steer around obstacles",
-        "May desync on some servers with strict anti-cheat"
-      ]
-    }
+    { "id": "hp-monitor", "name": "HP Monitor", "file": "hp-monitor.lua", "description": "Prints HP/armor/money every second. Beginner-friendly." },
+    { "id": "anti-afk", "name": "Anti-AFK", "file": "anti-afk.lua", "description": "Periodic rotation updates to avoid idle kicks." },
+    { "id": "dialog-responder", "name": "Dialog Responder", "file": "dialog-responder.lua", "description": "Auto-respond to dialogs by id. Configure DIALOG_RULES." },
+    { "id": "server-spy", "name": "Server Spy", "file": "server-spy.lua", "description": "Passively logs chat, joins, deaths, dialogs to a buffer." },
+    { "id": "esp", "name": "Player ESP (text)", "file": "esp.lua", "description": "Reports nearby players in chat: nick, dist, HP, skin." },
+    { "id": "auto-drive", "name": "Auto Drive (basic)", "file": "auto-drive.lua", "description": "Drive forward, brake on raycast. F1-F3 hotkeys." },
+    { "id": "aim-detector", "name": "Aim Detector", "file": "aim-detector.lua", "description": "Detects when other players aim at you via sampev aim sync." },
+    { "id": "speed-monitor", "name": "Speed Monitor", "file": "speed-monitor.lua", "description": "Logs vehicle speed every 100ms while driving." },
+    { "id": "chat-logger", "name": "Chat Logger", "file": "chat-logger.lua", "description": "Logs all chat messages to a file in moonloader/." },
+    { "id": "auto-login", "name": "Auto Login", "file": "auto-login.lua", "description": "Auto-sends /login password on matching dialog id." },
+    { "id": "weapon-monitor", "name": "Weapon Monitor", "file": "weapon-monitor.lua", "description": "Reports weapons held by nearby SAMP players." }
   ]
 }

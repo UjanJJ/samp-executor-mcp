@@ -22,13 +22,18 @@
       <span>samp-mcp</span>
     </a>
     <ul class="nav-links">
-      <li><a href="#install">Install</a></li>
-      <li><a href="#tools">Tools</a></li>
-      <li><a href="#clients">AI Clients</a></li>
-      <li><a href="#status">Live Status</a></li>
-      <li><a href="#scripts">Scripts</a></li>
+      <li><a href="#install" data-i18n="nav.install">Install</a></li>
+      <li><a href="#tools" data-i18n="nav.tools">Tools</a></li>
+      <li><a href="#clients" data-i18n="nav.clients">AI Clients</a></li>
+      <li><a href="#status" data-i18n="nav.status">Live Status</a></li>
+      <li><a href="#scripts" data-i18n="nav.scripts">Scripts</a></li>
+      <li><a href="#dashboard" data-i18n="nav.dashboard">Dashboard</a></li>
+      <li><a href="#editor" data-i18n="nav.editor">Editor</a></li>
     </ul>
-    <a href="https://github.com/notpoiu/roblox-executor-mcp" target="_blank" rel="noopener" class="nav-cta">Fork on GitHub</a>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button id="lang-toggle" style="font-family:var(--font-mono);font-size:10px;background:transparent;border:1px solid var(--color-fog);color:var(--color-fog);padding:6px 10px;border-radius:6px;cursor:pointer;letter-spacing:0.06em">🇬🇧 EN</button>
+      <a href="https://github.com/UjanJJ/samp-executor-mcp" target="_blank" rel="noopener" class="nav-cta" data-i18n="nav.cta">Fork on GitHub</a>
+    </div>
   </div>
 </nav>
 
@@ -246,6 +251,50 @@ inject-lua-script path="hp_loop.lua"</pre></div>
 </section>
 
 <!-- ============================================================
+     Performance dashboard
+     ============================================================ -->
+<section class="section" id="dashboard">
+  <div class="section-inner">
+    <div class="section-label" data-i18n="dashboard.label">Dashboard · Performance</div>
+    <h2 class="section-headline">
+      <span data-i18n="dashboard.headline1">Analytics of </span><span class="accent-cobalt" data-i18n="dashboard.headline2">tool calls</span><span data-i18n="dashboard.headline3"> in real time.</span>
+    </h2>
+    <p class="section-text" data-i18n="dashboard.text">
+      Every MCP tool call is logged with duration, success, and output size. Use this to find slow tools, frequent errors, and usage patterns.
+    </p>
+    <div class="status-panel" id="dashboard-content">
+      <div class="empty-state">Loading dashboard…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Monaco editor
+     ============================================================ -->
+<section class="section" id="editor">
+  <div class="section-inner">
+    <div class="section-label" data-i18n="editor.label">Editor · Monaco</div>
+    <h2 class="section-headline">
+      <span data-i18n="editor.headline1">Edit Lua </span><span class="accent-cobalt" data-i18n="editor.headline2">right in the browser</span><span data-i18n="editor.headline3">.</span>
+    </h2>
+    <p class="section-text" data-i18n="editor.text">
+      Pick a script from the list — Monaco editor opens (like VS Code). Cmd/Ctrl+S saves and auto-injects.
+    </p>
+    <div class="status-panel" style="padding:16px;margin-bottom:16px">
+      <select id="editor-file-picker" style="background:var(--color-slate);color:var(--color-ice-white);border:1px solid var(--color-fog);padding:8px 12px;border-radius:6px;font-family:var(--font-mono);font-size:12px;width:100%">
+        <option value="">— Select a script —</option>
+      </select>
+    </div>
+    <div class="status-panel" style="padding:0;overflow:hidden">
+      <div id="editor-header" style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(216,234,255,0.08);background:var(--color-carbon)">
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--color-fog)">No file open</span>
+      </div>
+      <div id="monaco-container" style="height:500px;background:#1e1e1e"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
      Footer
      ============================================================ -->
 <footer class="footer">
@@ -273,6 +322,9 @@ inject-lua-script path="hp_loop.lua"</pre></div>
   </div>
 </footer>
 
+<script src="/assets/js/i18n.js"></script>
 <script src="/assets/js/app.js"></script>
+<script src="/assets/js/dashboard.js"></script>
+<script src="/assets/js/editor.js"></script>
 </body>
 </html>
